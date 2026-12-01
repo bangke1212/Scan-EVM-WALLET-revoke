@@ -16,6 +16,8 @@ function chainResult(
     ok: true,
     tokens: [],
     approvals: [],
+    permit2: [],
+    nftApprovals: [],
     risks: [],
     ...overrides,
   };
@@ -33,7 +35,15 @@ describe("delegationInfo", () => {
     expect(info.label).toMatch(/RESMI/);
   });
 
-  it("delegasi ke kontrak tak dikenal ditandai", () => {
+  it("delegasi ke Ambire Wallet dikenali sebagai resmi", () => {
+    const info = delegationInfo(
+      "0xef01005a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d",
+    );
+    expect(info.kind).toBe("delegated");
+    expect(info.label).toMatch(/Ambire/);
+  });
+
+  it("delegasi tak dikenal ditandai", () => {
     const info = delegationInfo(`0xef0100${UNKNOWN.slice(2)}`);
     expect(info.kind).toBe("delegated");
     expect(info.label).toMatch(/TIDAK DIKENAL/);
@@ -91,7 +101,7 @@ describe("scoreScan", () => {
     expect(r.score).toBeGreaterThanOrEqual(60);
   });
 
-  it("approval tak terbatas menaikkan skor", () => {
+  it("approval tak terbatas ke Permit2 (risky) = 20, waspada", () => {
     const r = scoreScan([
       chainResult({
         approvals: [
@@ -102,11 +112,14 @@ describe("scoreScan", () => {
             spenderName: "Permit2 (Uniswap)",
             allowance: "unlimited (2^256-1)",
             unlimited: true,
+            spenderKind: "risky",
+            dormant: false,
           },
         ],
       }),
     ]);
-    expect(r.score).toBe(15);
-    expect(r.verdict).toBe("aman");
+    expect(r.score).toBe(20);
+    expect(r.verdict).toBe("waspada");
+    expect(r.breakdown.length).toBeGreaterThan(0);
   });
 });

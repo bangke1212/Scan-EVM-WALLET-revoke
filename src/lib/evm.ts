@@ -22,6 +22,8 @@ function padAddress(address: string): string {
   return address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 }
 
+export { padAddress };
+
 export function formatUnits(raw: bigint, decimals: number): string {
   const divisor = BigInt(10) ** BigInt(decimals);
   const whole = raw / divisor;
@@ -53,6 +55,16 @@ export function delegationInfo(code: string): {
 
 const BALANCE_OF = "0x70a08231";
 const ALLOWANCE = "0xdd62ed3e";
+
+/** Calldata balanceOf(owner) — dipakai untuk batch eth_call. */
+export function balanceOfData(owner: string): string {
+  return BALANCE_OF + padAddress(owner);
+}
+
+/** Calldata allowance(owner, spender) — dipakai untuk batch eth_call. */
+export function allowanceData(owner: string, spender: string): string {
+  return ALLOWANCE + padAddress(owner) + padAddress(spender);
+}
 
 export async function tokenBalance(
   chain: ChainInfo,

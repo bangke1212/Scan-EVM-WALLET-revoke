@@ -9,17 +9,60 @@ menilai risiko kebocoran / exploit / drain sebelum terlambat.
 - **Delegasi EIP-7702** (`eth_getCode`): apakah address adalah EOA biasa,
   smart contract, atau terdelegasi. Delegasi ke kontrak yang dikenal
   (Uniswap Calibur v1.0/v1.1, resmi & diaudit) dibedakan dari delegasi ke
-  kontrak **tidak dikenal** — pola klasik phishing/drain.
+  kontrak **tidak dikenal** — pola klasik phishing/drain. Saldo native di
+  dompet terdelegasi ikut dihitung sebagai dana terekspos.
 - **Saldo native & jumlah transaksi** (`eth_getBalance`,
   `eth_getTransactionCount`).
 - **Saldo token utama** tiap chain (`balanceOf` via `eth_call`): USDC, USDT,
   DAI, WETH/WBNB/WMATIC, dan lain-lain.
-- **Approval token tak terbatas** (`allowance` via `eth_call`) ke spender
-  berisiko: Permit2, Uniswap Universal Router, SwapRouter02, V2 Router,
-  PancakeSwap V2/V3, 1inch Router v6, OpenSea Seaport — hanya dicek untuk
-  token yang benar-benar dimiliki, supaya RPC publik tidak dibanjiri.
-- **Skor risiko 0–100** + vonis: Aman / Waspada / Berisiko / Kritis, plus
-  langkah aman (pindah dana, revoke approval, revoke delegasi).
+- **Approval token (ERC-20)** (`allowance` via `eth_call`) ke semua spender
+  yang dicek — untuk **SEMUA token utama, bukan cuma yang bersaldo > 0**.
+  Approval "tidur" (saldo token 0 tapi allowance tak terbatas) ikut
+  ketahuan, karena deposit berikutnya ikut bisa ditarik. Spender
+  diklasifikasikan: protokol terkenal, lapisan berisiko (Permit2), dan
+  **denylist drainer** dari laporan publik.
+- **Permit2 (Uniswap)**: allowance token → kontrak Permit2, plus
+  sub-allowance aktif per aplikasi di dalam Permit2 (yang masih berlaku).
+- **Approval operator NFT** (`isApprovedForAll`): operator marketplace
+  (OpenSea Seaport, Blur) atas koleksi besar di Ethereum (BAYC, MAYC,
+  Azuki, Doodles) — operator bisa memindahkan semua NFT di koleksi itu.
+- **Skor risiko 0–100 per kategori + rincian skor** (bukan angka ajaib) +
+  vonis: Aman / Waspada / Berisiko / Kritis, plus langkah aman (pindah dana,
+  revoke approval, revoke Permit2, revoke operator NFT, revoke delegasi).
+- **Pelacakan relayer delegasi + negara**: tx type-4 (EIP-7702) yang
+  memasang delegasi dicari lewat Blockscout v2 (Ethereum & Optimism) —
+  pengirim tx itulah relayernya, lengkap dengan hash & tanggal. Negaranya
+  ditampilkan bila relayer itu layanan yang terverifikasi; bila tidak,
+  scanner jujur bilang "tidak diketahui" + konteks intel ancaman
+  (drainer-as-a-service terkonsentrasi di Rusia & CIS, Nigeria, India,
+  Turki). Transaksi on-chain tidak menyimpan negara.
+- **Kotak Indikator Phishing**: ringkasan satu tempat — kemungkinan kena
+  phishing / ada izin berisiko / bersih — dari sinyal on-chain: delegasi
+  tak dikenal, approval drainer, delegasi dikirim pihak ketiga, Permit2
+  tak terbatas, approval dormant, operator NFT.
+
+### Model skor (per kategori, ada cap)
+
+| Kategori | Poin |
+| --- | --- |
+| Delegasi EIP-7702 ke kontrak tidak dikenal | +60 pertama, +10/chain tambahan (cap 80), langsung Kritis |
+| Approval ke alamat drainer (denylist) | +50, langsung Kritis |
+| Delegasi EIP-7702 ke kontrak resmi (Calibur, Ambire) | +25 (sekali saja, bukan per chain) |
+| Approval tak terbatas → spender berisiko (Permit2) | +20 (cap 40) |
+| Approval tak terbatas → protokol terkenal | +8 (cap 24) |
+| Approval terbatas, token bersaldo > 0 | +5 (cap 15) |
+| Approval tak terbatas DORMANT (saldo token 0) | +10 (cap 30) |
+| Token → Permit2 tak terbatas | +10 (cap 20) |
+| Sub-allowance Permit2 aktif | +8 (cap 24) |
+| Operator NFT disetujui | +15 (cap 30) |
+| Address adalah smart contract | +10 |
+| Delegasi + saldo native > 0 | +10 (sekali saja) |
+
+Vonis: Kritis hanya bila ada sinyal serangan langsung — delegasi tak
+dikenal atau approval ke alamat drainer. Skor tinggi dari izin-izin ke
+protokol resmi yang menumpuk maksimal Berisiko (≥ 50), Waspada ≥ 20, Aman
+di bawah itu. Delegasi yang sama di banyak chain dihitung sekali, supaya
+satu keputusan tidak melipatgandakan skor.
 
 ## Fitur
 
@@ -70,38 +113,68 @@ src/
     Guide.tsx           # panduan revoke & batasan
   lib/
     chains.ts           # daftar chain, RPC publik, token utama, spender
-                        # berisiko, delegasi resmi yang dikenal
+                        # yang dicek (dengan klasifikasi), denylist drainer,
+                        # koleksi & operator NFT, delegasi resmi yang dikenal
     rpc.ts              # klien JSON-RPC (fallback + timeout + override
                         # RPC_<CHAIN> lewat env)
     evm.ts              # helper murni: formatUnits, delegationInfo
                         # (0xef0100 || address), balanceOf / allowance
-    scoring.ts          # bobot skor risiko + vonis
+    approvals.ts        # approval semua token, Permit2 (allowance +
+                        # sub-allowance), setApprovalForAll NFT
+    scoring.ts          # bobot skor risiko per kategori + vonis + rincian
     scan.ts             # orkestrator: scan per chain + rangkuman
+    relayer.ts          # lacak tx delegasi EIP-7702 + atribusi negara
+                        # relayer (Blockscout v2, authorization tervalidasi)
+    phishing.ts         # ringkasan indikator phishing dari hasil scan
     types.ts            # tipe bersama hasil scan
     format.ts           # format kecil untuk UI
     watchlist.ts        # simpan/baca watchlist (localStorage)
-    __tests__/scan.test.ts  # unit test vitest
+    __tests__/scan.test.ts      # unit test vitest (delegasi, format, skor)
+    __tests__/scoring.test.ts   # unit test skor kategori + decode Permit2
+    __tests__/relayer.test.ts   # unit test lacak relayer + atribusi negara
 ```
 
 ## Cara kerja scan (teknis)
 
 - `src/lib/rpc.ts` — `rpcCall` mencoba tiap RPC sampai ada yang menjawab
-  (timeout 8 detik); `RPC_<CHAIN_ID>` di env menimpa daftar RPC bawaan.
+  (timeout 8 detik); `rpcBatch`/`ethCallBatch` mengirim banyak call dalam
+  satu HTTP request (JSON-RPC batch) — matriks allowance per chain jadi 1
+  request, bukan puluhan; `RPC_<CHAIN_ID>` di env menimpa daftar RPC bawaan.
 - `src/lib/evm.ts` — `eth_getCode` → deteksi delegasi (`0xef0100 ||
   address`, 23 byte), `balanceOf`/`allowance` via `eth_call`.
-- `src/lib/scoring.ts` — skor 0–100 + vonis Aman / Waspada / Berisiko /
-  Kritis.
+- `src/lib/approvals.ts` — approval semua token (termasuk dormant),
+  Permit2 (`allowance(owner, token, spender)`, selector `0x927da105`),
+  `isApprovedForAll` NFT (selector `0xe985e9c5`); konkurensi dibatasi 8
+  per batch supaya RPC publik tidak kebanjiran.
+- `src/lib/scoring.ts` — skor 0–100 per kategori (dengan cap) + vonis
+  Aman / Waspada / Berisiko / Kritis + rincian skor.
+- `src/lib/relayer.ts` — cari tx type-4 yang memasang delegasi lewat
+  Blockscout v2 (Ethereum & Optimism, maks 150 tx terakhir) dan atribusikan
+  negara relayernya. Pakai `authorization_list` yang divalidasi explorer —
+  RPC mentah tidak dipakai karena ada tx spam dengan authorization palsu.
 - `src/app/api/scan/route.ts` — `POST /api/scan` dengan body
   `{ "address": "0x...", "chains": ["ethereum", "bsc"] }`.
 
 ## Batasan (jujur)
 
-- Approval token di luar daftar token utama tiap chain tidak terlihat.
+- Approval token di luar daftar token utama tiap chain tidak terlihat, dan
+  approval ke spender di luar daftar yang dicek juga tidak terlihat — untuk
+  daftar lengkap pakai revoke.cash / approval checker explorer.
 - Pesan EIP-712 / batch yang sudah di-sign di situs phishing tidak terlihat
   dari chain — itu terjadi sebelum dieksekusi.
+- Address poisoning dan kebocoran seed phrase tidak ada jejaknya di chain.
 - Riwayat transaksi lengkap tidak ditampilkan; cek explorer masing-masing
   chain (Etherscan / BscScan) untuk itu.
 - RPC publik bisa lambat / rate-limit; tiap chain punya RPC cadangan.
+- Denylist drainer sengaja kecil dan konservatif (hanya alamat yang
+  terverifikasi dari laporan publik) — alamat penipu baru belum tentu ada
+  di dalamnya.
+- Negara relayer hanya bisa diketahui bila relayer itu layanan yang
+  terverifikasi — transaksi on-chain tidak menyimpan negara. Lookup tx
+  delegasi hanya didukung Ethereum & Optimism (Blockscout v2); chain lain
+  explorernya diblokir dari server ini / butuh API key, jadi diarahkan cek
+  manual. Delegasi yang sudah lama (di luar 150 tx terakhir) juga tidak
+  ketemu — cek manual di explorer (cari tx type-4).
 - Ini alat bantu, bukan jaminan keamanan.
 
 ## Keamanan

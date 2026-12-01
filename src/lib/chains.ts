@@ -114,18 +114,87 @@ export const CHAINS: ChainInfo[] = [
 export interface SpenderInfo {
   address: string;
   name: string;
+  kind: "safe" | "risky";
+}
+
+/** Spender yang dicek allowance-nya. `kind` membedakan protokol terkenal
+ *  (safe) dari lapisan approval bersama (risky) — Permit2 adalah gerbang
+ *  masuk sub-allowance banyak aplikasi, jadi approval tak terbatas ke sana
+ *  dinilai lebih berat. Hanya alamat yang sudah dikenal luas. */
+export interface SpenderInfo {
+  address: string;
+  name: string;
+  kind: "safe" | "risky";
 }
 
 export const RISKY_SPENDERS: SpenderInfo[] = [
-  { address: "0x000000000022D473030F116dDEE9F6B43aC78BA3", name: "Permit2 (Uniswap)" },
-  { address: "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD", name: "Uniswap Universal Router" },
-  { address: "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45", name: "Uniswap SwapRouter02" },
-  { address: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D", name: "Uniswap V2 Router" },
-  { address: "0x10ED43C718714eb63d5aA57B78B54704E256024", name: "PancakeSwap V2 Router" },
-  { address: "0x13f4EA83D0bd40E75C8222255bcEa858826FC118", name: "PancakeSwap V3 SwapRouter" },
-  { address: "0x1111111254EEB25477B68fb85Ed929f73A960582", name: "1inch Router v6" },
-  { address: "0x00000000000000ADc04C56Bf30aC9d3c0aAF2", name: "OpenSea Seaport 1.5" },
-  { address: "0x1E0049783F008A998573759EAaB2a4D4B0d86DA6", name: "OpenSea Seaport Conduit" },
+  { address: "0x000000000022D473030F116dDEE9F6B43aC78BA3", name: "Permit2 (Uniswap)", kind: "risky" },
+  { address: "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD", name: "Uniswap Universal Router", kind: "safe" },
+  { address: "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45", name: "Uniswap SwapRouter02", kind: "safe" },
+  { address: "0xE592427A0AEce92De3Edee1F18E0157C05861564", name: "Uniswap V3 SwapRouter", kind: "safe" },
+  { address: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D", name: "Uniswap V2 Router", kind: "safe" },
+  { address: "0x10ED43C718714eb63d5aA57B78B54704E256024", name: "PancakeSwap V2 Router", kind: "safe" },
+  { address: "0x13f4EA83D0bd40E75C8222255bcEa858826FC118", name: "PancakeSwap V3 SwapRouter", kind: "safe" },
+  { address: "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F", name: "SushiSwap Router", kind: "safe" },
+  { address: "0x1111111254EEB25477B68fb85Ed929f73A960582", name: "1inch Router v6", kind: "safe" },
+  { address: "0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC", name: "OpenSea Seaport 1.5", kind: "safe" },
+  { address: "0x1E0049783F008A998573759EAaB2a4D4B0d86DA6", name: "OpenSea Seaport Conduit", kind: "safe" },
+];
+
+/** Alamat kontrak Permit2 (Uniswap) — sama di semua chain EVM. */
+export const PERMIT2_ADDRESS =
+  "0x000000000022D473030F116dDEE9F6B43aC78BA3";
+
+/** Spender yang bisa menerima sub-allowance lewat Permit2. */
+export const PERMIT2_SPENDERS: SpenderInfo[] = [
+  { address: "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD", name: "Uniswap Universal Router", kind: "safe" },
+  { address: "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45", name: "Uniswap SwapRouter02", kind: "safe" },
+  { address: "0x1E0049783F008A998573759EAaB2a4D4B0d86DA6", name: "OpenSea Seaport Conduit", kind: "safe" },
+];
+
+/**
+ * Denylist alamat yang dilaporkan publik sebagai penipu / drainer.
+ * Kurasi kecil dan konservatif: hanya alamat lengkap yang kemunculannya
+ * terverifikasi dari laporan publik (bukan dari daftar yang tidak jelas
+ * sumbernya). Tambah entri baru hanya dengan sumber laporan yang bisa
+ * dicek — JANGAN menebak alamat.
+ */
+export interface DrainerInfo {
+  address: string;
+  name: string;
+  source: string;
+}
+
+export const DRAINER_ADDRESSES: DrainerInfo[] = [
+  {
+    address: "0x880C95246D7525b84902E6c040818a7C72d3Aa77",
+    name: "HyperSwap phishing (Fake_Phishing3746335)",
+    source:
+      "BeInCrypto 6 Jul 2026 — penipu airdrop HyperSwap palsu, $12.300 terkuras dalam 84 detik; explorer memberi tag Phish/Hack (HashDit).",
+  },
+];
+
+/**
+ * Koleksi NFT besar (Ethereum) + operator marketplace yang dicek
+ * `setApprovalForAll`-nya. Alamat koleksi diverifikasi on-chain lewat
+ * `name()` (BAYC/MutantApeYachtClub/Azuki/Doodles) dan operator
+ * diverifikasi punya code (Seaport/Blur) pada 1 Des 2026.
+ */
+export interface NftCollectionInfo {
+  address: string;
+  name: string;
+}
+
+export const NFT_COLLECTIONS: NftCollectionInfo[] = [
+  { address: "0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D", name: "BAYC" },
+  { address: "0x60e4d786628fea6478f785a6d7e704777c86a7c6", name: "MAYC" },
+  { address: "0xED5AF388653567Af2F388E6224dC7C4b3241C544", name: "Azuki" },
+  { address: "0x8a90CAb2b38dba80c64b7734e58Ee1dB38B8992e", name: "Doodles" },
+];
+
+export const NFT_OPERATORS: SpenderInfo[] = [
+  { address: "0x00000000000000ADc04C56Bf30aC9d3c0aAF14dC", name: "OpenSea Seaport 1.5", kind: "safe" },
+  { address: "0x000000000000Ad05Ccc4F10045630fb830B95127", name: "Blur Marketplace", kind: "safe" },
 ];
 
 /** Delegasi EIP-7702 yang dikenal publik sebagai RESMI. Target lain = tidak dikenal. */
@@ -134,6 +203,8 @@ export const KNOWN_DELEGATES: Record<string, string> = {
     "Uniswap Calibur v1.0.0 — RESMI, diaudit OpenZeppelin + Cantina",
   "0x000000005c84f8fd50b21cac312528a64437030e":
     "Uniswap Calibur v1.1.0 — RESMI, diaudit OpenZeppelin + Cantina",
+  "0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d":
+    "Ambire Wallet (EIP-7702 delegate) — implementasi dompet publik, terverifikasi Sourcify",
 };
 
 export const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";

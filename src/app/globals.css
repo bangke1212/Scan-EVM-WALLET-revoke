@@ -328,6 +328,98 @@ input:not([type]) {
   word-break: break-all;
 }
 
+.score-breakdown {
+  margin-top: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.score-breakdown h3 {
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+
+.score-breakdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.score-breakdown td {
+  text-align: left;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.score-breakdown td:last-child {
+  text-align: right;
+  font-weight: 700;
+  color: var(--warn);
+  white-space: nowrap;
+}
+
+.relayer-box {
+  margin-top: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.relayer-box h4 {
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.phishing-box {
+  margin-top: 16px;
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+
+.phishing-box h3 {
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+
+.phishing-box ul {
+  margin: 8px 0 4px 18px;
+}
+
+.phishing-box li {
+  margin-bottom: 8px;
+}
+
+.phishing-phishing {
+  background: #3d1418;
+  border-color: #8b2a2a;
+}
+
+.phishing-suspicious {
+  background: #3d2f10;
+  border-color: #8a6d1f;
+}
+
+.phishing-clean {
+  background: #12291d;
+  border-color: #2a6b45;
+}
+
+.signal-critical {
+  color: #ffb4b4;
+}
+
+.signal-warning {
+  color: #ffd98a;
+}
+
+.score-breakdown small {
+  color: var(--muted);
+}
+
 @media (max-width: 560px) {
   .row {
     flex-direction: column;
