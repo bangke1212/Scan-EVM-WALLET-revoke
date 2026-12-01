@@ -35,6 +35,7 @@ menilai risiko kebocoran / exploit / drain sebelum terlambat.
 
 ```bash
 npm install
+npm test      # unit test (vitest)
 npm run dev
 ```
 
@@ -52,16 +53,46 @@ Tidak ada database yang dibutuhkan untuk v1: scan berjalan lewat API route
 (`src/app/api/scan`) yang memanggil RPC publik, dan watchlist tersimpan di
 browser pengguna.
 
+## Struktur kode
+
+```
+src/
+  app/
+    api/scan/route.ts   # POST /api/scan — validasi, rate limit (30/mnt/IP),
+                        # cache 60 detik, lalu panggil mesin scan
+    page.tsx            # komposer UI (state scan + watchlist)
+    layout.tsx          # metadata + font
+    globals.css         # tema gelap
+  components/
+    ScanForm.tsx        # form address + pilih chain + contoh
+    ScanResults.tsx     # vonis, skor, kartu per chain, link revoke, export JSON
+    Watchlist.tsx       # daftar pantauan (localStorage)
+    Guide.tsx           # panduan revoke & batasan
+  lib/
+    chains.ts           # daftar chain, RPC publik, token utama, spender
+                        # berisiko, delegasi resmi yang dikenal
+    rpc.ts              # klien JSON-RPC (fallback + timeout + override
+                        # RPC_<CHAIN> lewat env)
+    evm.ts              # helper murni: formatUnits, delegationInfo
+                        # (0xef0100 || address), balanceOf / allowance
+    scoring.ts          # bobot skor risiko + vonis
+    scan.ts             # orkestrator: scan per chain + rangkuman
+    types.ts            # tipe bersama hasil scan
+    format.ts           # format kecil untuk UI
+    watchlist.ts        # simpan/baca watchlist (localStorage)
+    __tests__/scan.test.ts  # unit test vitest
+```
+
 ## Cara kerja scan (teknis)
 
-- `src/lib/chains.ts` — daftar chain, RPC publik (+ fallback), token utama,
-  spender berisiko, delegasi resmi yang dikenal.
-- `src/lib/scan.ts` — logika scan: `eth_getCode` → deteksi delegasi
-  (`0xef0100 || address`, 23 byte), `balanceOf`/`allowance` via `eth_call`,
-  dan penghitungan skor risiko.
+- `src/lib/rpc.ts` — `rpcCall` mencoba tiap RPC sampai ada yang menjawab
+  (timeout 8 detik); `RPC_<CHAIN_ID>` di env menimpa daftar RPC bawaan.
+- `src/lib/evm.ts` — `eth_getCode` → deteksi delegasi (`0xef0100 ||
+  address`, 23 byte), `balanceOf`/`allowance` via `eth_call`.
+- `src/lib/scoring.ts` — skor 0–100 + vonis Aman / Waspada / Berisiko /
+  Kritis.
 - `src/app/api/scan/route.ts` — `POST /api/scan` dengan body
   `{ "address": "0x...", "chains": ["ethereum", "bsc"] }`.
-- `src/app/page.tsx` — UI scan + watchlist (client component).
 
 ## Batasan (jujur)
 

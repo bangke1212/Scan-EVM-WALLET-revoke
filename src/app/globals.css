@@ -338,3 +338,21 @@ input:not([type]) {
     text-align: left;
   }
 }
+
+.result-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.secondary-button {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.revoke-links {
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
