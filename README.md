@@ -39,7 +39,12 @@ menilai risiko kebocoran / exploit / drain sebelum terlambat.
 - **Kotak Indikator Phishing**: ringkasan satu tempat — kemungkinan kena
   phishing / ada izin berisiko / bersih — dari sinyal on-chain: delegasi
   tak dikenal, approval drainer, delegasi dikirim pihak ketiga, Permit2
-  tak terbatas, approval dormant, operator NFT.
+  tak terbatas, approval dormant, operator NFT, plus gejala leak.
+- **Cek gejala leak (pola sweeper)**: riwayat transaksi (Blockscout v2,
+  Ethereum & Optimism) dianalisis — dana masuk lalu disapu keluar ≥80%
+  dalam 60 menit ke address lain, atau dana mengalir ke drainer yang
+  dikenal. 2+ kejadian = KRITIS. "Tidak ada gejala" bukan jaminan key
+  aman.
 - **Tema samudra (terang)**: latar gradasi langit-laut, kartu putih,
   aksen teal, dan banner hero foto lumba-lumba di laut
   (`public/dolphin-hero.webp`). Foto disimpan di repo sebagai base64 teks
@@ -131,6 +136,8 @@ src/
     scan.ts             # orkestrator: scan per chain + rangkuman
     relayer.ts          # lacak tx delegasi EIP-7702 + atribusi negara
                         # relayer (Blockscout v2, authorization tervalidasi)
+    leak.ts             # cek gejala leak: pola sweeper + dana ke drainer
+                        # dari riwayat tx (Blockscout v2)
     phishing.ts         # ringkasan indikator phishing dari hasil scan
     types.ts            # tipe bersama hasil scan
     format.ts           # format kecil untuk UI

@@ -109,6 +109,37 @@ export default function Guide() {
           Arkham / Etherscan).
         </li>
       </ul>
+      <h2>Gejala leak — pola sweeper (dompet yang key-nya bocor)</h2>
+      <ul>
+        <li>
+          <strong>Leak-nya sendiri tidak bisa dilihat.</strong> Private key
+          / seed phrase yang bocor terjadi di luar chain. Yang bisa dilihat
+          adalah gejalanya dari riwayat transaksi.
+        </li>
+        <li>
+          <strong>Pola sweeper:</strong> dana masuk lalu dalam 60 menit
+          disapu keluar (≥80% nilainya) ke address lain yang berbeda dari
+          pengirimnya — native maupun token ERC-20. Dua kejadian atau lebih
+          = KRITIS, satu kejadian = peringatan untuk dipantau.
+        </li>
+        <li>
+          <strong>Dana ke drainer:</strong> dana yang mengalir ke address
+          drainer yang sudah dikenal (denylist) juga langsung KRITIS.
+        </li>
+        <li>
+          <strong>Hanya Ethereum &amp; Optimism</strong> — riwayat transaksi
+          chain lain tidak bisa diambil dari server (explorer diblokir /
+          butuh API key). Di chain itu, cek manual di explorer: waspada
+          kalau setiap dana masuk langsung keluar lagi.
+        </li>
+        <li>
+          <strong>"Tidak ada gejala" bukan jaminan aman.</strong> Key yang
+          bocor tapi belum dipakai menyerang tidak meninggalkan jejak —
+          kalau kamu pernah memasukkan seed/private key di situs yang
+          mencurigakan, pindahkan dana ke dompet fresh apa pun hasil
+          scan-nya.
+        </li>
+      </ul>
       <h2>Yang tidak bisa dilihat scan ini</h2>
       <ul>
         <li>
@@ -122,7 +153,9 @@ export default function Guide() {
         </li>
         <li>
           Address poisoning (alamat dust yang mirip) dan kebocoran seed
-          phrase — tidak ada jejaknya di chain.
+          phrase itu sendiri — tidak ada jejaknya di chain. Yang bisa
+          dilihat hanya <em>gejala</em> leak-nya (pola sweeper, lihat
+          bagian di atas).
         </li>
         <li>
           Riwayat transaksi lengkap — untuk itu cek explorer (Etherscan /

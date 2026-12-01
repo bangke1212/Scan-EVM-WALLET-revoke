@@ -100,6 +100,15 @@ export function detectPhishing(result: ScanSummary): PhishingReport {
         detail: `${n.operatorName} bisa memindahkan SEMUA ${n.collection} milikmu.`,
       });
     }
+
+    // Gejala leak dari riwayat transaksi — bukti dompet sudah diserang.
+    for (const s of c.leak?.signals ?? []) {
+      signals.push({
+        level: s.level,
+        label: `${s.label} (${c.chainName})`,
+        detail: s.detail,
+      });
+    }
   }
 
   const hasCritical = signals.some((s) => s.level === "critical");

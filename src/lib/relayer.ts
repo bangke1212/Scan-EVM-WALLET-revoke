@@ -16,7 +16,7 @@
  */
 import type { RelayerInfo } from "./types";
 
-const BLOCKSCOUT_V2: Record<string, { api: string; explorer: string }> = {
+export const BLOCKSCOUT_V2: Record<string, { api: string; explorer: string }> = {
   ethereum: {
     api: "https://eth.blockscout.com/api/v2",
     explorer: "https://etherscan.io",
@@ -50,7 +50,7 @@ interface BlockscoutTx {
   authorization_list?: { address: string; chain_id?: number }[];
 }
 
-async function fetchJson(url: string, timeoutMs = 10000): Promise<unknown> {
+export async function fetchJson(url: string, timeoutMs = 10000): Promise<unknown> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {

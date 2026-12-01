@@ -17,10 +17,14 @@
  *  - operator NFT disetujui (setApprovalForAll): +15 (cap 30)
  *  - address adalah smart contract              : +10
  *  - delegasi + saldo native > 0 (dana terekspos): +10 (sekali saja)
+ *  - gejala leak: pola sweeper (>= 2 kejadian)   : +40, langsung KRITIS
+ *  - gejala leak: dana keluar ke drainer         : +50, langsung KRITIS
+ *  - gejala leak: satu kejadian sapu dana        : +15
  *
- * Vonis KRITIS hanya untuk sinyal serangan langsung (delegasi tak dikenal
- * atau approval ke drainer). Skor tinggi dari izin-izin ke protokol resmi
- * menumpuk maksimal di BERISIKO — itu eksposur, bukan bukti serangan.
+ * Vonis KRITIS hanya untuk sinyal serangan langsung (delegasi tak dikenal,
+ * approval ke drainer, pola sweeper, atau dana ke drainer). Skor tinggi
+ * dari izin-izin ke protokol resmi menumpuk maksimal di BERISIKO — itu
+ * eksposur, bukan bukti serangan.
  * Fungsi mengembalikan rincian per kategori supaya skornya bisa dijelaskan.
  */
 import type {
@@ -65,9 +69,29 @@ export function scoreScan(results: ChainScanResult[]): {
   let permit2Token = 0;
   let permit2Sub = 0;
   let nftCount = 0;
+  let leakCritical = false;
+  let leakCriticalLabel = "";
+  let singleSweep = false;
 
   for (const r of results) {
     if (!r.ok) continue;
+
+    // Gejala leak dari riwayat transaksi.
+    if (r.leak?.checked) {
+      if (r.leak.drainerOutflow) {
+        leakCritical = true;
+        leakCriticalLabel = "Dana keluar ke alamat drainer yang dikenal";
+        score += 50;
+        add("Dana keluar ke alamat drainer", 50, r.chainName);
+      } else if (r.leak.sweepCount >= 2) {
+        leakCritical = true;
+        leakCriticalLabel = `Pola sweeper terdeteksi — ${r.leak.sweepCount} kejadian`;
+        score += 40;
+        add("Pola sweeper (dana masuk langsung disapu keluar)", 40, `${r.leak.sweepCount} kejadian di ${r.chainName}`);
+      } else if (r.leak.sweepCount === 1) {
+        singleSweep = true;
+      }
+    }
 
     if (r.kind === "delegated") {
       if (r.delegationLabel?.startsWith("TIDAK DIKENAL")) {
@@ -141,17 +165,23 @@ export function scoreScan(results: ChainScanResult[]): {
   add("Sub-allowance Permit2 aktif", p2SubPts, `${permit2Sub} temuan`);
   const nftPts = Math.min(CAPS.nft, nftCount * 15);
   add("Operator NFT disetujui (setApprovalForAll)", nftPts, `${nftCount} temuan`);
+  if (singleSweep) {
+    score += 15;
+    add("Satu kejadian sapu dana", 15, "pantau — kalau terulang, anggap key bocor");
+  }
 
   score += riskyPts + safePts + limitedPts + dormantPts + p2TokenPts + p2SubPts + nftPts;
   score = Math.min(100, score);
 
-  if (unknownDelegation || drainerApproval) {
+  if (unknownDelegation || drainerApproval || leakCritical) {
     return {
       score,
       verdict: "kritis",
       verdictText: unknownDelegation
         ? "KRITIS: dompet terdelegasi EIP-7702 ke kontrak yang tidak dikenal. Ini pola drain/phishing. Pindahkan dana ke dompet baru dan revoke delegasi SEGERA."
-        : "KRITIS: ada approval aktif ke alamat yang dilaporkan publik sebagai drainer/penipu. Spender itu bisa menarik tokenmu kapan saja — revoke SEGERA dan pindahkan dana.",
+        : drainerApproval
+          ? "KRITIS: ada approval aktif ke alamat yang dilaporkan publik sebagai drainer/penipu. Spender itu bisa menarik tokenmu kapan saja — revoke SEGERA dan pindahkan dana."
+          : `KRITIS: ${leakCriticalLabel}. Ini gejala dompet yang private key / seed-nya bocor — pindahkan dana yang tersisa ke dompet baru (seed baru) SEGERA dan jangan pakai dompet ini lagi.`,
       breakdown,
     };
   }

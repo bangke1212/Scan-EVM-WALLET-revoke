@@ -242,6 +242,62 @@ export default function ScanResults({
                     </p>
                   </div>
                 )}
+                {c.leak && (
+                  <div
+                    className={`leak-box ${
+                      !c.leak.supported || !c.leak.checked
+                        ? "leak-unknown"
+                        : c.leak.signals.some((s) => s.level === "critical")
+                          ? "leak-critical"
+                          : c.leak.signals.length > 0
+                            ? "leak-warning"
+                            : "leak-clean"
+                    }`}
+                  >
+                    <h4>Gejala leak — pola sweeper?</h4>
+                    {!c.leak.supported ? (
+                      <p className="muted">
+                        Riwayat transaksi chain ini tidak bisa diakses dari
+                        server — cek manual di{" "}
+                        <a
+                          href={`${c.explorer}/address/${result.address}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {c.chainName} explorer
+                        </a>
+                        : waspada kalau setiap dana masuk langsung keluar lagi
+                        ke address lain.
+                      </p>
+                    ) : !c.leak.checked ? (
+                      <p className="muted">
+                        Riwayat transaksi gagal diambil — gejala leak tidak
+                        bisa dinilai di chain ini.
+                      </p>
+                    ) : c.leak.signals.length === 0 ? (
+                      <p>
+                        ✓ Tidak ada gejala leak di 100 transaksi terakhir —
+                        tidak ada pola sapu dana atau aliran ke drainer.
+                      </p>
+                    ) : (
+                      <ul>
+                        {c.leak.signals.map((s, i) => (
+                          <li key={i} className={`signal-${s.level}`}>
+                            <strong>{s.label}</strong>
+                            <br />
+                            <small>{s.detail}</small>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="muted">
+                      Yang dicek: dana masuk lalu keluar ≥80% dalam 60 menit
+                      ke address lain (native + token ERC-20). "Tidak ada
+                      gejala" bukan jaminan key aman — key bocor yang belum
+                      dipakai menyerang tidak meninggalkan jejak.
+                    </p>
+                  </div>
+                )}
                 <p>
                   Saldo: {c.nativeBalance} {c.nativeSymbol} · Tx: {c.txCount}
                 </p>

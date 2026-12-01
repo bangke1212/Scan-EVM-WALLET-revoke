@@ -77,6 +77,24 @@ export interface RelayerInfo {
   explorer?: string;
 }
 
+/** Sinyal gejala leak (pola sweeper / dana ke drainer) di satu chain. */
+export interface LeakSignal {
+  level: "critical" | "warning";
+  label: string;
+  detail: string;
+}
+
+/** Hasil cek gejala leak dari riwayat transaksi (Blockscout v2).
+ *  `supported: false` = explorer chain ini tidak bisa diakses dari server.
+ *  `checked: false` = didukung tapi riwayat gagal diambil (jangan vonis). */
+export interface LeakInfo {
+  supported: boolean;
+  checked: boolean;
+  signals: LeakSignal[];
+  sweepCount: number;
+  drainerOutflow: boolean;
+}
+
 export interface ChainScanResult {
   chainId: string;
   chainName: string;
@@ -88,6 +106,7 @@ export interface ChainScanResult {
   delegationTarget?: string;
   delegationLabel?: string;
   relayer?: RelayerInfo;
+  leak?: LeakInfo;
   nativeBalance?: string;
   nativeSymbol?: string;
   txCount?: number;

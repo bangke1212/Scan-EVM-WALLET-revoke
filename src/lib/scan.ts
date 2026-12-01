@@ -28,6 +28,7 @@ import {
 } from "./evm";
 import { scoreScan } from "./scoring";
 import { attributeRelayer, findDelegationTx } from "./relayer";
+import { checkLeak } from "./leak";
 import type {
   ChainScanResult,
   ScanSummary,
@@ -60,6 +61,10 @@ async function scanChain(
     const info = delegationInfo(code);
     const nativeBalance = BigInt(balanceHex);
     const txCount = parseInt(nonceHex, 16);
+
+    // Cek gejala leak (riwayat tx, Blockscout v2) dimulai sekarang supaya
+    // jalan paralel dengan pemeriksaan token/approval di bawah.
+    const leakPromise = checkLeak(chain.id, address);
 
     base.ok = true;
     base.kind = info.kind;
@@ -186,6 +191,14 @@ async function scanChain(
       base.risks.push(
         `Operator NFT disetujui: ${n.operatorName} bisa memindahkan SEMUA ${n.collection} milikmu (termasuk yang baru diterima nanti).`,
       );
+    }
+
+    // Gejala leak dari riwayat transaksi.
+    base.leak = await leakPromise;
+    if (base.leak.checked) {
+      for (const s of base.leak.signals) {
+        base.risks.push(`${s.label} — ${s.detail}`);
+      }
     }
 
     if (
