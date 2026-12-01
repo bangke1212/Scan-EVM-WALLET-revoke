@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prebuild": "node scripts/decode-hero.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run"

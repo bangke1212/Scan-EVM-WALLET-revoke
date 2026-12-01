@@ -40,6 +40,12 @@ menilai risiko kebocoran / exploit / drain sebelum terlambat.
   phishing / ada izin berisiko / bersih — dari sinyal on-chain: delegasi
   tak dikenal, approval drainer, delegasi dikirim pihak ketiga, Permit2
   tak terbatas, approval dormant, operator NFT.
+- **Tema samudra (terang)**: latar gradasi langit-laut, kartu putih,
+  aksen teal, dan banner hero foto lumba-lumba di laut
+  (`public/dolphin-hero.webp`). Foto disimpan di repo sebagai base64 teks
+  (`dolphin-hero.webp.b64`) dan dipulihkan saat build lewat
+  `scripts/decode-hero.mjs` (prebuild) — karena jalur push ke GitHub di
+  sini hanya menerima file teks.
 
 ### Model skor (per kategori, ada cap)
 

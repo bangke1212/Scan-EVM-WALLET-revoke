@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# hero image: disimpan sebagai base64 teks, .webp-nya dibuat saat build
+/public/dolphin-hero.webp
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

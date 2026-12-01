@@ -131,12 +131,20 @@ export default function Home() {
   return (
     <main className="container">
       <header className="hero">
-        <h1>Scan EVM Wallet</h1>
-        <p>
-          Cek address EVM apa pun di 6 chain — delegasi EIP-7702, approval
-          token tak terbatas, saldo &amp; token — sebelum terlambat. Tanpa
-          connect wallet, tanpa API key, tanpa private key.
-        </p>
+        <div className="hero-banner">
+          <img
+            src="/dolphin-hero.webp"
+            alt="Dua lumba-lumba melompat dari laut biru jernih"
+          />
+          <div className="hero-text">
+            <h1>🐬 Scan EVM Wallet</h1>
+            <p>
+              Cek address EVM apa pun di 6 chain — delegasi EIP-7702, approval
+              token tak terbatas, saldo &amp; token — sebelum terlambat. Tanpa
+              connect wallet, tanpa API key, tanpa private key.
+            </p>
+          </div>
+        </div>
       </header>
 
       <section className="card">

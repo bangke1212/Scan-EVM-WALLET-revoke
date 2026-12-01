@@ -1,20 +1,23 @@
+/* Tema samudra — terang, bukan hitam polos. Referensi visual: banner
+ * lumba-lumba di laut (public/dolphin-hero.webp). */
 :root {
-  --bg: #0b0f14;
-  --surface: #121a22;
-  --surface-2: #182430;
-  --border: #243444;
-  --text: #e8eef4;
-  --muted: #93a5b5;
-  --accent: #2dd4bf;
-  --accent-ink: #04211d;
-  --danger: #f87171;
-  --danger-bg: #3a1414;
-  --warn: #fbbf24;
-  --warn-bg: #3a2c10;
-  --safe: #4ade80;
-  --safe-bg: #0f2e1a;
-  --risky: #fb923c;
-  --risky-bg: #3a1e0c;
+  --bg: #e0f2fe;
+  --surface: #ffffff;
+  --surface-2: #f0f9ff;
+  --border: #bae6fd;
+  --text: #0c2d48;
+  --muted: #476582;
+  --accent: #0891b2;
+  --accent-ink: #ffffff;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --warn: #92400e;
+  --warn-bg: #fef3c7;
+  --safe: #166534;
+  --safe-bg: #dcfce7;
+  --risky: #9a3412;
+  --risky-bg: #ffedd5;
+  --shadow: 0 8px 24px rgba(12, 45, 72, 0.1);
 }
 
 * {
@@ -32,7 +35,8 @@ body {
 body {
   min-height: 100vh;
   color: var(--text);
-  background: var(--bg);
+  background: linear-gradient(180deg, #e0f2fe 0%, #cffafe 45%, #ecfeff 100%);
+  background-attachment: fixed;
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   line-height: 1.55;
@@ -50,12 +54,13 @@ a:hover {
 button {
   font: inherit;
   cursor: pointer;
-  background: var(--accent);
+  background: linear-gradient(135deg, #0891b2, #0d9488);
   color: var(--accent-ink);
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 18px;
   font-weight: 600;
+  box-shadow: 0 2px 8px rgba(8, 145, 178, 0.35);
 }
 
 button:disabled {
@@ -68,6 +73,7 @@ button.link-button {
   color: var(--accent);
   padding: 4px 0;
   font-weight: 500;
+  box-shadow: none;
 }
 
 button.danger-link {
@@ -75,6 +81,7 @@ button.danger-link {
   color: var(--danger);
   padding: 4px 0;
   font-weight: 500;
+  box-shadow: none;
 }
 
 input[type="text"],
@@ -88,22 +95,58 @@ input:not([type]) {
   padding: 32px 16px 64px;
 }
 
-.hero h1 {
-  font-size: 2rem;
-  margin-bottom: 8px;
+.hero-banner {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  /* Fallback kalau file gambar belum ada: gradasi laut. */
+  background: linear-gradient(120deg, #0e7490, #0891b2 45%, #2dd4bf);
 }
 
-.hero p {
-  color: var(--muted);
+.hero-banner img {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.hero-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 45, 72, 0) 30%,
+    rgba(12, 45, 72, 0.55) 75%,
+    rgba(12, 45, 72, 0.75) 100%
+  );
+  color: #fff;
+}
+
+.hero-text h1 {
+  font-size: 2rem;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.hero-text p {
+  color: #e0f2fe;
   max-width: 640px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 20px;
   margin-top: 20px;
+  box-shadow: var(--shadow);
 }
 
 .card h2 {
@@ -242,7 +285,7 @@ input:not([type]) {
 .chain-card {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 14px;
 }
 
@@ -360,9 +403,13 @@ input:not([type]) {
   white-space: nowrap;
 }
 
+.score-breakdown small {
+  color: var(--muted);
+}
+
 .relayer-box {
   margin-top: 12px;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
@@ -394,30 +441,29 @@ input:not([type]) {
 }
 
 .phishing-phishing {
-  background: #3d1418;
-  border-color: #8b2a2a;
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
 }
 
 .phishing-suspicious {
-  background: #3d2f10;
-  border-color: #8a6d1f;
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #78350f;
 }
 
 .phishing-clean {
-  background: #12291d;
-  border-color: #2a6b45;
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #14532d;
 }
 
 .signal-critical {
-  color: #ffb4b4;
+  color: #b91c1c;
 }
 
 .signal-warning {
-  color: #ffd98a;
-}
-
-.score-breakdown small {
-  color: var(--muted);
+  color: #92400e;
 }
 
 @media (max-width: 560px) {
@@ -428,6 +474,14 @@ input:not([type]) {
   .score-box {
     align-items: flex-start;
     text-align: left;
+  }
+
+  .hero-banner img {
+    height: 200px;
+  }
+
+  .hero-text h1 {
+    font-size: 1.5rem;
   }
 }
 
@@ -442,6 +496,7 @@ input:not([type]) {
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
+  box-shadow: none;
 }
 
 .revoke-links {
